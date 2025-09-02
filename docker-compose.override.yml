@@ -1,0 +1,67 @@
+services:
+  auth_microservices:
+    build:
+      context: ./Auth_Microservices
+      dockerfile: DockerFile
+    volumes:
+      - ./Auth_Microservices:/usr/src/app:cached
+      - auth_node_modules:/usr/src/app/node_modules
+    working_dir: /usr/src/app
+    environment:
+      NODE_ENV: development
+    command: sh -c "npm install && npm run dev"
+
+  upload_data_microservices:
+    build:
+      context: ./upload_data_microservices
+      dockerfile: DockerFile
+    volumes:
+      - ./upload_data_microservices:/usr/src/app:cached
+      - upload_node_modules:/usr/src/app/node_modules
+    working_dir: /usr/src/app
+    environment:
+      PYTHON_ENV: development
+    command: sh -c "pip install -r requirements.txt && uvicorn main:app --reload --host 0.0.0.0 --port 8000"
+
+  ingestion_data_microservices:
+    build:
+      context: ./ingestion_data_microservices
+      dockerfile: DockerFile
+    volumes:
+      - ./ingestion_data_microservices:/usr/src/app:cached
+      - ingestion_node_modules:/usr/src/app/node_modules
+    working_dir: /usr/src/app
+    environment:
+      PYTHON_ENV: development
+    command: sh -c "pip install -r requirements.txt && uvicorn main:app --reload --host 0.0.0.0 --port 8007"
+
+  data_query_microservices:
+    build:
+      context: ./data_query_microservices
+      dockerfile: DockerFile
+    volumes:
+      - ./data_query_microservices:/usr/src/app:cached
+      - query_node_modules:/usr/src/app/node_modules
+    working_dir: /usr/src/app
+    environment:
+      PYTHON_ENV: development
+    command: sh -c "pip install -r requirements.txt && uvicorn main:app --reload --host 0.0.0.0 --port 8001"
+
+  ai_agent_microservices:
+    build: 
+      context: ./ai_agent_microservices
+      dockerfile: DockerFile
+    volumes:
+      - ./ai_agent_microservices:/usr/src/app:cached
+      - ai_node_modules:/usr/src/app/node_modules
+    working_dir: /usr/src/app
+    environment:
+      PYTHON_ENV: development
+    command: sh -c "pip install -r requirements.txt && uvicorn main:app --reload --host 0.0.0.0 --port 8004"
+  
+volumes:
+  auth_node_modules:
+  upload_node_modules:
+  ingestion_node_modules:
+  query_node_modules:
+  ai_node_modules:
